@@ -126,11 +126,26 @@ enum IobCalculation {
         /// Subcutaneous-equivalent units per labelled Afrezza unit
         static let potency: Decimal = 0.5
 
-        /// tGIRmax and tGIRend in minutes at 4, 12 and 48 labelled units, T1D euglycemic clamp
+        /// PERSONAL FORK — NOT THE UPSTREAM VALUES. DO NOT SUBMIT UPSTREAM.
+        ///
+        /// End times below are tuned to one person's observed response, not to the clamp
+        /// study. They are ~81% of the published values:
+        ///
+        ///   dose | this fork | clamp study [1] | FDA label [2]
+        ///    4 U |    90 min |         109 min |        90 min
+        ///   12 U |   150 min |         187 min |       180 min
+        ///   48 U |   312 min |         385 min |       270 min
+        ///
+        /// Peaks are unchanged from the clamp study. A shorter end with the same peak
+        /// means IOB decays sooner, so the loop is free to add insulin earlier. That is
+        /// the less conservative direction: if these times are too short, insulin that is
+        /// still working will not be counted.
+        ///
+        /// 48 U is scaled by the same factor as the other two; it was not observed.
         private static let anchors: [(lnDose: Double, peak: Double, end: Double)] = [
-            (log(4), 33.4, 109.0),
-            (log(12), 42.6, 186.7),
-            (log(48), 55.0, 384.6)
+            (log(4), 33.4, 90.0),
+            (log(12), 42.6, 150.0),
+            (log(48), 55.0, 312.0)
         ]
 
         /// Peak and end, linear in `ln D` between the anchors and held flat outside them:

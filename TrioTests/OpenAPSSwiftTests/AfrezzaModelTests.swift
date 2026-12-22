@@ -3,8 +3,9 @@ import Testing
 @testable import Trio
 
 /// Inhaled Technosphere insulin. Expected values were computed outside Trio from the
-/// anchors in the model specification (peak 33.4 / 42.6 / 55.0 min and end 109.0 / 186.7 /
-/// 384.6 min at 4 / 12 / 48 labelled units, linear in ln D, potency 0.5).
+/// anchors in this PERSONAL FORK (peak 33.4 / 42.6 / 55.0 min and end 90.0 / 150.0 /
+/// 312.0 min at 4 / 12 / 48 labelled units, linear in ln D, potency 0.5). The end times
+/// are tuned to one person's observed response, not to the clamp study.
 @Suite("Afrezza Insulin Model Tests") struct AfrezzaModelTests {
     let afrezza = IobCalculation.Afrezza.identifier
 
@@ -51,11 +52,11 @@ import Testing
     @Test(
         "should resolve peak and end from the labelled dose",
         arguments: [
-            (Decimal(4), 33.4, 109.0),
-            (Decimal(12), 42.6, 186.7),
-            (Decimal(48), 55.0, 384.6)
+            (Decimal(4), 33.4, 90.0),
+            (Decimal(12), 42.6, 150.0),
+            (Decimal(48), 55.0, 312.0)
         ]
-    ) func timingMatchesTheClampAnchors(dose: Decimal, peak: Double, end: Double) async throws {
+    ) func timingMatchesTheForkAnchors(dose: Decimal, peak: Double, end: Double) async throws {
         let timing = IobCalculation.Afrezza.timing(labelledDose: dose)
 
         #expect(timing.peak == peak)
@@ -73,7 +74,7 @@ import Testing
             previous = timing
         }
         #expect(previous.peak == 55.0)
-        #expect(previous.end == 384.6)
+        #expect(previous.end == 312.0)
     }
 
     /// Nothing below 4 or above 48 labelled units was measured, so both ends hold flat.
@@ -102,32 +103,32 @@ import Testing
     /// Section E of the model specification, recomputed independently. IOB is `iobFrac * 0.5 * D`.
     static let doseVectors: [DoseVector] = [
         DoseVector(dose: 4, minutesAgo: 0, iob: 2.0, activity: 0.0),
-        DoseVector(dose: 4, minutesAgo: 12, iob: 1.865, activity: 0.0202),
-        DoseVector(dose: 4, minutesAgo: 30, iob: 1.381, activity: 0.0305),
-        DoseVector(dose: 4, minutesAgo: 33, iob: 1.289, activity: 0.0307),
-        DoseVector(dose: 4, minutesAgo: 60, iob: 0.538, activity: 0.0229),
-        DoseVector(dose: 4, minutesAgo: 90, iob: 0.074, activity: 0.0081),
-        DoseVector(dose: 4, minutesAgo: 109, iob: 0.0, activity: 0.0),
+        DoseVector(dose: 4, minutesAgo: 12, iob: 1.851, activity: 0.0224),
+        DoseVector(dose: 4, minutesAgo: 30, iob: 1.308, activity: 0.0346),
+        DoseVector(dose: 4, minutesAgo: 33, iob: 1.203, activity: 0.0348),
+        DoseVector(dose: 4, minutesAgo: 60, iob: 0.368, activity: 0.0239),
+        DoseVector(dose: 4, minutesAgo: 75, iob: 0.093, activity: 0.0124),
+        DoseVector(dose: 4, minutesAgo: 90, iob: 0.0, activity: 0.0),
         DoseVector(dose: 12, minutesAgo: 0, iob: 6.0, activity: 0.0),
-        DoseVector(dose: 12, minutesAgo: 12, iob: 5.768, activity: 0.0353),
-        DoseVector(dose: 12, minutesAgo: 30, iob: 4.878, activity: 0.0589),
-        DoseVector(dose: 12, minutesAgo: 43, iob: 4.082, activity: 0.0624),
-        DoseVector(dose: 12, minutesAgo: 60, iob: 3.048, activity: 0.058),
-        DoseVector(dose: 12, minutesAgo: 90, iob: 1.559, activity: 0.0404),
-        DoseVector(dose: 12, minutesAgo: 120, iob: 0.623, activity: 0.0226),
-        DoseVector(dose: 12, minutesAgo: 180, iob: 0.004, activity: 0.0013),
-        DoseVector(dose: 12, minutesAgo: 187, iob: 0.0, activity: 0.0),
+        DoseVector(dose: 12, minutesAgo: 12, iob: 5.748, activity: 0.0386),
+        DoseVector(dose: 12, minutesAgo: 30, iob: 4.77, activity: 0.065),
+        DoseVector(dose: 12, minutesAgo: 43, iob: 3.888, activity: 0.0691),
+        DoseVector(dose: 12, minutesAgo: 60, iob: 2.746, activity: 0.0637),
+        DoseVector(dose: 12, minutesAgo: 90, iob: 1.145, activity: 0.0417),
+        DoseVector(dose: 12, minutesAgo: 120, iob: 0.256, activity: 0.0182),
+        DoseVector(dose: 12, minutesAgo: 145, iob: 0.006, activity: 0.0026),
+        DoseVector(dose: 12, minutesAgo: 150, iob: 0.0, activity: 0.0),
         DoseVector(dose: 48, minutesAgo: 0, iob: 24.0, activity: 0.0),
-        DoseVector(dose: 48, minutesAgo: 12, iob: 23.479, activity: 0.0808),
-        DoseVector(dose: 48, minutesAgo: 30, iob: 21.352, activity: 0.1464),
-        DoseVector(dose: 48, minutesAgo: 55, iob: 17.272, activity: 0.1708),
-        DoseVector(dose: 48, minutesAgo: 60, iob: 16.419, activity: 0.1701),
-        DoseVector(dose: 48, minutesAgo: 90, iob: 11.602, activity: 0.147),
-        DoseVector(dose: 48, minutesAgo: 120, iob: 7.714, activity: 0.1118),
-        DoseVector(dose: 48, minutesAgo: 180, iob: 2.928, activity: 0.0522),
-        DoseVector(dose: 48, minutesAgo: 240, iob: 0.887, activity: 0.0198),
-        DoseVector(dose: 48, minutesAgo: 300, iob: 0.181, activity: 0.0058),
-        DoseVector(dose: 48, minutesAgo: 385, iob: 0.0, activity: 0.0)
+        DoseVector(dose: 48, minutesAgo: 12, iob: 23.46, activity: 0.0838),
+        DoseVector(dose: 48, minutesAgo: 30, iob: 21.249, activity: 0.1523),
+        DoseVector(dose: 48, minutesAgo: 55, iob: 16.997, activity: 0.1781),
+        DoseVector(dose: 48, minutesAgo: 60, iob: 16.108, activity: 0.1773),
+        DoseVector(dose: 48, minutesAgo: 90, iob: 11.092, activity: 0.1526),
+        DoseVector(dose: 48, minutesAgo: 120, iob: 7.075, activity: 0.1146),
+        DoseVector(dose: 48, minutesAgo: 180, iob: 2.275, activity: 0.0502),
+        DoseVector(dose: 48, minutesAgo: 240, iob: 0.441, activity: 0.0155),
+        DoseVector(dose: 48, minutesAgo: 300, iob: 0.008, activity: 0.0014),
+        DoseVector(dose: 48, minutesAgo: 312, iob: 0.0, activity: 0.0)
     ]
 
     @Test(
@@ -233,8 +234,8 @@ import Testing
         let history = [createDose(amount, minutesAgo: 30, now: now, insulinType: afrezza)]
         let result = try iobTotal(history, profile: profile, at: now)
 
-        #expect(result.iob == 1.602)
-        #expect(result.activity == 0.0324)
+        #expect(result.iob == 1.526)
+        #expect(result.activity == 0.0366)
     }
 
     /// oref superposes doses linearly. 8 U at t=0 plus 8 U at t=60, read at t=90.
@@ -248,12 +249,12 @@ import Testing
 
         let result = try iobTotal(history, profile: profile, at: now)
 
-        #expect(result.iob == 3.867)
-        #expect(result.activity == 0.071)
+        #expect(result.iob == 3.476)
+        #expect(result.activity == 0.0752)
         #expect(result.bolusinsulin == 8.0)
     }
 
-    /// A 48 U dose runs 384.6 minutes. The IOB window has to follow the dose, not the profile.
+    /// A 48 U dose runs 312 minutes. The IOB window has to follow the dose, not the profile.
     @Test("should outlive a profile DIA shorter than the dose's own duration") func outlivesAShortProfileDia() async throws {
         let now = Date()
         let profile = createProfile(dia: 5)
@@ -261,8 +262,8 @@ import Testing
 
         let result = try iobTotal(history, profile: profile, at: now)
 
-        #expect(result.iob == 0.181)
-        #expect(result.activity == 0.0058)
+        #expect(result.iob == 0.008)
+        #expect(result.activity == 0.0014)
     }
 
     /// Storage snapshots a subcutaneous model onto every typed dose. For Afrezza that snapshot
@@ -285,7 +286,7 @@ import Testing
 
         #expect(actual.iob == expected.iob)
         #expect(actual.activity == expected.activity)
-        #expect(actual.iob == 3.048)
+        #expect(actual.iob == 2.746)
     }
 
     /// Potency applies to the amount the algorithm counts, not to the amount that is stored
@@ -328,7 +329,7 @@ import Testing
     /// A realistic mixture: a pump bolus on the profile model, a temp basal above schedule
     /// (which becomes 0.05 U micro-boluses on the profile model) and one inhaled dose.
     /// Hand-checked bolus accumulators at `now`, in timestamp order:
-    /// 12 U Afrezza at 90 min -> 1.559302, plus 3 U at 45 min (peak 75, 6 h) -> 2.579344.
+    /// 12 U Afrezza at 90 min -> 1.145235, plus 3 U at 45 min (peak 75, 6 h) -> 2.579344.
     @Test("should mix pump doses, temp basal micro-boluses and an Afrezza dose") func mixedHistory() async throws {
         let now = Calendar.current.startOfDay(for: Date()) + 3.hoursToSeconds
         var profile = createProfile(dia: 6)
@@ -351,7 +352,7 @@ import Testing
         let result = try iobTotal(mixed.sorted { $0.timestamp < $1.timestamp }, profile: profile, at: now)
         let withoutAfrezza = try iobTotal(pumpOnly, profile: profile, at: now)
 
-        #expect(result.bolusiob == 4.139)
+        #expect(result.bolusiob == 3.725)
         #expect(result.bolusinsulin == 9.0, "3 U from the pump plus 0.5 * 12 labelled Afrezza units")
         // the inhaled dose is a bolus and must not reach the basal accumulators
         #expect(result.basaliob == withoutAfrezza.basaliob)
