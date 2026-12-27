@@ -128,24 +128,29 @@ enum IobCalculation {
 
         /// PERSONAL FORK — NOT THE UPSTREAM VALUES. DO NOT SUBMIT UPSTREAM.
         ///
-        /// End times below are tuned to one person's observed response, not to the clamp
-        /// study. They are ~81% of the published values:
+        /// Both peak and end are tuned to one person's observed response, not to the
+        /// clamp study. Ends are ~81% and peaks ~75% of the published values:
         ///
-        ///   dose | this fork | clamp study [1] | FDA label [2]
-        ///    4 U |    90 min |         109 min |        90 min
-        ///   12 U |   150 min |         187 min |       180 min
-        ///   48 U |   312 min |         385 min |       270 min
+        ///   dose | this fork        | clamp study [1]   | FDA label [2]
+        ///    4 U | peak 25, end  90 | peak 33, end 109  | end  90
+        ///   12 U | peak 32, end 150 | peak 43, end 187  | end 180
+        ///   48 U | peak 41, end 312 | peak 55, end 385  | end 270
         ///
-        /// Peaks are unchanged from the clamp study. A shorter end with the same peak
-        /// means IOB decays sooner, so the loop is free to add insulin earlier. That is
-        /// the less conservative direction: if these times are too short, insulin that is
-        /// still working will not be counted.
+        /// 4 U is the observed anchor for both; 12 U and 48 U are scaled by the same
+        /// factor and were not observed. There is no onset delay: the curve starts at
+        /// the moment of the dose, as upstream.
         ///
-        /// 48 U is scaled by the same factor as the other two; it was not observed.
+        /// An earlier peak and a shorter end both make IOB decay sooner, so the loop is
+        /// free to add insulin earlier. That is the less conservative direction: if these
+        /// times are too fast, insulin that is still working will not be counted.
+        ///
+        /// Note: with these anchors no dose in 0.005–100 U drives `c2` to zero, so the
+        /// singularity guard in `curveConstants` is inert here. It is kept because it
+        /// becomes live again for other anchor choices.
         private static let anchors: [(lnDose: Double, peak: Double, end: Double)] = [
-            (log(4), 33.4, 90.0),
-            (log(12), 42.6, 150.0),
-            (log(48), 55.0, 312.0)
+            (log(4), 25.0, 90.0),
+            (log(12), 31.9, 150.0),
+            (log(48), 41.2, 312.0)
         ]
 
         /// Peak and end, linear in `ln D` between the anchors and held flat outside them:
